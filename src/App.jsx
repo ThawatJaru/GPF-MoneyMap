@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { PERSONAS, CONSENT_SOURCES } from "./data.js";
 import { salarySummary, simulateDebts, retirementSim } from "./lib/calc.js";
 import { QUICK_CHIPS } from "./lib/chatbot.js";
-import { STEPS } from "./lib/constants.js";
+import { SiteHeader, TabBar } from "./components/ui.jsx";
 import Login from "./screens/Login.jsx";
 import Consent from "./screens/Consent.jsx";
 import Salary from "./screens/Salary.jsx";
@@ -11,9 +11,10 @@ import Plan from "./screens/Plan.jsx";
 import Retire from "./screens/Retire.jsx";
 import Chat from "./screens/Chat.jsx";
 
-const SCREENS = { login: Login, consent: Consent, salary: Salary, debt: Debt, plan: Plan, retire: Retire, chat: Chat };
+/** หน้าที่ต้องเข้าสู่ระบบแล้ว (มี header + เมนู) */
+const PAGES = { salary: Salary, debt: Debt, plan: Plan, retire: Retire, chat: Chat };
 
-/** state เริ่มต้นของผู้ใช้เดโมแต่ละคน */
+/** state เริ่มต้นของผู้ใช้แต่ละคน */
 function personaState(personaKey) {
   const p = PERSONAS[personaKey];
   return {
@@ -57,30 +58,23 @@ export default function App() {
   const c = useMemo(() => compute(s), [s]);
 
   const update = (patch) => setS((prev) => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) }));
-  const go = (screen) => update({ screen });
-  const setPersona = (key) => update(personaState(key));
+  const go = (screen) => { update({ screen }); window.scrollTo(0, 0); };
+  const login = (personaKey) => { update({ ...personaState(personaKey), screen: "consent" }); window.scrollTo(0, 0); };
+  const logout = () => setS(initial);
   const toggleBig = () => document.documentElement.classList.toggle("big");
 
-  const Screen = SCREENS[s.screen];
-  const ctx = { s, c, update, go, setPersona, toggleBig };
+  if (s.screen === "login") return <Login onLogin={login} />;
+  if (s.screen === "consent") return <Consent s={s} update={update} go={go} user={c.p} />;
 
+  const Page = PAGES[s.screen];
   return (
-    <div className="stage">
-      <aside className="side-note">
-        <h1>GPF MoneyMap</h1>
-        <p>ต้นแบบสาธิต (Prototype) สำหรับ GPF Hackathon 2026 — ข้อมูลทั้งหมดเป็นข้อมูลจำลอง</p>
-        <p><b>เส้นทางการสาธิต</b> (คลิกเพื่อข้ามไปขั้นตอนนั้น)</p>
-        <ol>
-          {STEPS.map((st) => (
-            <li key={st.id} onClick={() => go(st.id)}>{st.title}</li>
-          ))}
-        </ol>
-        <p className="small">กด <b>ก+</b> มุมขวาบนเพื่อขยายตัวอักษร</p>
-      </aside>
-      <main className="phone">
-        {/* key ทำให้หน้าใหม่เล่นแอนิเมชันและเลื่อนกลับขึ้นบนสุด */}
-        <Screen key={s.screen} {...ctx} />
+    <>
+      <SiteHeader screen={s.screen} go={go} user={c.p} toggleBig={toggleBig} logout={logout} />
+      <main className="page">
+        <Page key={s.screen} s={s} c={c} update={update} go={go} />
       </main>
-    </div>
+      <footer className="site-footer">GPF MoneyMap · ต้นแบบเพื่อการสาธิต GPF Hackathon 2026 · ตัวเลขเป็นข้อมูลจำลองและการประมาณการ</footer>
+      <TabBar screen={s.screen} go={go} />
+    </>
   );
 }

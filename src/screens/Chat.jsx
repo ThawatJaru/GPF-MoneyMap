@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { botReply, FALLBACK, QUICK_CHIPS } from "../lib/chatbot.js";
-import { AVATAR, STEPS } from "../lib/constants.js";
-import { StepDots, TabBar } from "../components/ui.jsx";
+import { AVATAR, MASCOT } from "../lib/constants.js";
+import { PageHead } from "../components/ui.jsx";
 
-export default function Chat({ s, c, update, go, toggleBig }) {
+export default function Chat({ s, c, update }) {
   const [typing, setTyping] = useState(false);
   const [input, setInput] = useState("");
   const listRef = useRef(null);
@@ -44,51 +44,62 @@ export default function Chat({ s, c, update, go, toggleBig }) {
   };
 
   return (
-    <>
-      <header className="topbar">
-        <div className="topbar-row">
-          <img src={AVATAR} alt="" style={{ width: 44, height: 44, borderRadius: "50%", border: "2px solid #fff" }} />
-          <h2>
-            น้องอุ่นใจ
-            <div className="small" style={{ fontWeight: 400, opacity: 0.85 }}>● ออนไลน์ · ผู้ช่วยการเงิน กบข.</div>
-          </h2>
-          <button className="icon-btn" onClick={toggleBig} aria-label="ขยายตัวอักษร">ก+</button>
-        </div>
-        <StepDots n={6} go={go} />
-        <div className="step-label">ขั้นตอน 6/6 · {STEPS[5].title}</div>
-      </header>
+    <div className="fade">
+      <PageHead title="ปรึกษาน้องอุ่นใจ" sub="ถามข้อสงสัย ขอคำอธิบาย และตั้งเป้าหมายให้ระบบติดตาม" />
+      <div className="chat-wrap">
+        <aside className="card chat-side">
+          <img src={MASCOT} alt="น้องอุ่นใจ" />
+          <h3 style={{ margin: "14px 0 4px" }}>น้องอุ่นใจ</h3>
+          <p className="small muted" style={{ margin: 0 }}>ผู้ช่วยวางแผนการเงินของสมาชิก กบข.</p>
+          {s.goals.length > 0 && (
+            <div style={{ textAlign: "left", marginTop: 16 }}>
+              <b className="small">🎯 เป้าหมายที่ติดตาม</b>
+              {s.goals.map((g) => <div key={g.id} className="small muted" style={{ marginTop: 6 }}>• {g.title}</div>)}
+            </div>
+          )}
+        </aside>
 
-      <section className="chat" ref={listRef}>
-        {s.chat.map((m, i) => (
-          <div key={i} className={`msg ${m.from === "me" ? "me" : ""}`}>
-            {m.from === "bot" && <img src={AVATAR} alt="" />}
-            <div className="bubble">
-              {m.text}
-              {m.goal && (
-                <div className="goal-card">
-                  🎯 <b>{m.goal.title}</b><br />
-                  <span className="small muted">{m.goal.target} · เริ่มติดตามแล้ว</span>
-                </div>
-              )}
+        <div className="chat-box">
+          <div className="chat-box-head">
+            <img src={AVATAR} alt="" />
+            <div>
+              <b>น้องอุ่นใจ</b>
+              <div className="small green">● ออนไลน์</div>
             </div>
           </div>
-        ))}
-        {typing && (
-          <div className="msg">
-            <img src={AVATAR} alt="" />
-            <div className="bubble typing"><span /><span /><span /></div>
-          </div>
-        )}
-      </section>
 
-      <div className="chips">
-        {s.chips.map((ch) => <button key={ch} onClick={() => send(ch)}>{ch}</button>)}
+          <section className="chat" ref={listRef}>
+            {s.chat.map((m, i) => (
+              <div key={i} className={`msg ${m.from === "me" ? "me" : ""}`}>
+                {m.from === "bot" && <img src={AVATAR} alt="" />}
+                <div className="bubble">
+                  {m.text}
+                  {m.goal && (
+                    <div className="goal-card">
+                      🎯 <b>{m.goal.title}</b><br />
+                      <span className="small muted">{m.goal.target} · เริ่มติดตามแล้ว</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            {typing && (
+              <div className="msg">
+                <img src={AVATAR} alt="" />
+                <div className="bubble typing"><span /><span /><span /></div>
+              </div>
+            )}
+          </section>
+
+          <div className="chips">
+            {s.chips.map((ch) => <button key={ch} onClick={() => send(ch)}>{ch}</button>)}
+          </div>
+          <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input); }}>
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="พิมพ์คำถามถึงน้องอุ่นใจ..." autoComplete="off" />
+            <button aria-label="ส่ง">➤</button>
+          </form>
+        </div>
       </div>
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="พิมพ์คำถามถึงน้องอุ่นใจ..." autoComplete="off" />
-        <button aria-label="ส่ง">➤</button>
-      </form>
-      <TabBar screen="chat" go={go} />
-    </>
+    </div>
   );
 }

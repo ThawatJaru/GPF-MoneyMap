@@ -1,72 +1,126 @@
-import { useEffect, useState } from "react";
-import { PERSONAS } from "../data.js";
+import { useState } from "react";
 import { MASCOT } from "../lib/constants.js";
 
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "ย้อน", "0", "ลบ"];
+const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const THIS_YEAR_BE = new Date().getFullYear() + 543;
+const YEARS = Array.from({ length: 50 }, (_, i) => THIS_YEAR_BE - 18 - i); // อายุ 18–67 ปี
 
-export default function Login({ s, go, setPersona }) {
-  const [phase, setPhase] = useState("start"); // start | pin
-  const [pin, setPin] = useState("");
-  const p = PERSONAS[s.personaKey];
+// บัญชีทดลองสำหรับการสาธิต (กดแล้วกรอกให้อัตโนมัติ)
+const DEMO = {
+  senior: { id: "3100500123456", d: "12", m: "5", y: String(THIS_YEAR_BE - 55) },
+  junior: { id: "1103700654321", d: "3", m: "9", y: String(THIS_YEAR_BE - 25) },
+};
 
-  useEffect(() => {
-    if (pin.length === 6) {
-      const t = setTimeout(() => go("consent"), 300);
-      return () => clearTimeout(t);
-    }
-  }, [pin]);
+/** จัดรูปแบบเลขบัตรประชาชน X-XXXX-XXXXX-XX-X */
+function formatId(raw) {
+  const d = raw.replace(/\D/g, "").slice(0, 13);
+  const parts = [d.slice(0, 1), d.slice(1, 5), d.slice(5, 10), d.slice(10, 12), d.slice(12, 13)];
+  return parts.filter(Boolean).join("-");
+}
 
-  const press = (k) => {
-    if (k === "ลบ") setPin(pin.slice(0, -1));
-    else if (k === "ย้อน") { setPhase("start"); setPin(""); }
-    else if (pin.length < 6) setPin(pin + k);
+export default function Login({ onLogin }) {
+  const [id, setId] = useState("");
+  const [d, setD] = useState("");
+  const [m, setM] = useState("");
+  const [y, setY] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [toast, setToast] = useState("");
+
+  const digits = id.replace(/\D/g, "");
+  const idOk = digits.length === 13;
+  const dobOk = d && m && y;
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2600);
   };
 
-  if (phase === "pin") {
-    return (
-      <div className="login fade">
-        <div className="login-top">
-          <div className="logo"><span className="mark">GPF</span>MoneyMap</div>
-          <p style={{ margin: "18px 0 0" }}>สวัสดีครับ <b>{p.name}</b></p>
-        </div>
-        <div className="login-sheet">
-          <h3 style={{ margin: 0, textAlign: "center" }}>กรอกรหัส PIN 6 หลัก</h3>
-          <p className="muted small" style={{ textAlign: "center", margin: "4px 0 0" }}>(เดโม: กดตัวเลขใดก็ได้ 6 ตัว)</p>
-          <div className="pin-dots">
-            {Array.from({ length: 6 }, (_, i) => <span key={i} className={i < pin.length ? "on" : ""} />)}
-          </div>
-          <div className="keypad">
-            {KEYS.map((k) => (
-              <button key={k} className={isNaN(k) ? "ghost" : ""} onClick={() => press(k)}>{k}</button>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const submit = (e) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!idOk || !dobOk) return;
+    // เดโม: อายุ 40 ปีขึ้นไปใช้ข้อมูลผู้ใกล้เกษียณ, ต่ำกว่านั้นใช้ข้อมูลผู้บรรจุใหม่
+    const age = THIS_YEAR_BE - Number(y);
+    onLogin(age >= 40 ? "senior" : "junior");
+  };
+
+  const fillDemo = (key) => {
+    const x = DEMO[key];
+    setId(formatId(x.id)); setD(x.d); setM(x.m); setY(x.y);
+  };
 
   return (
-    <div className="login fade">
-      <div className="login-top">
+    <div className="auth">
+      <section className="auth-brand">
         <div className="logo"><span className="mark">GPF</span>MoneyMap</div>
-        <p style={{ margin: "6px 0 0", opacity: 0.9 }}>แผนที่การเงินของข้าราชการ ตั้งแต่วันบรรจุถึงวันเกษียณ</p>
-        <img className="login-mascot" src={MASCOT} alt="น้องอุ่นใจ" />
-      </div>
-      <div className="login-sheet">
-        <b>เลือกผู้ใช้สำหรับการสาธิต</b>
-        <div className="persona">
-          {Object.values(PERSONAS).map((x) => (
-            <button key={x.key} className={s.personaKey === x.key ? "on" : ""} onClick={() => setPersona(x.key)}>
-              <span className="badge info">{x.label}</span>
-              <b>{x.short}</b>
-              <span className="small muted">อายุ {x.age} ปี</span>
+        <p style={{ marginTop: 10 }}>แผนที่การเงินของข้าราชการ ตั้งแต่วันบรรจุถึงวันเกษียณ</p>
+        <img className="auth-mascot" src={MASCOT} alt="น้องอุ่นใจ" />
+        <h2>เห็นภาพการเงินของคุณครบในที่เดียว</h2>
+        <ul className="auth-points">
+          <li>สรุปเงินเดือน รายการหัก และภาระหนี้</li>
+          <li>วางแผนปิดหนี้ และดูเงินเหลือใช้จริง</li>
+          <li>จำลองเงิน กบข. และบำเหน็จบำนาญเมื่อเกษียณ</li>
+          <li>ปรึกษาน้องอุ่นใจได้ตลอด 24 ชั่วโมง</li>
+        </ul>
+      </section>
+
+      <section className="auth-form">
+        <form className="auth-card fade" onSubmit={submit} noValidate>
+          <h1>เข้าสู่ระบบ</h1>
+          <p>สำหรับสมาชิก กบข. และข้าราชการ</p>
+
+          <div className={`field ${touched && !idOk ? "invalid" : ""}`}>
+            <label htmlFor="cid">หมายเลขบัตรประชาชน</label>
+            <input id="cid" inputMode="numeric" autoComplete="off" placeholder="X-XXXX-XXXXX-XX-X"
+              value={id} onChange={(e) => setId(formatId(e.target.value))} />
+            {touched && !idOk && <div className="err">กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก</div>}
+          </div>
+
+          <div className={`field ${touched && !dobOk ? "invalid" : ""}`}>
+            <label>วันเดือนปีเกิด</label>
+            <div className="dob">
+              <select aria-label="วันเกิด" value={d} onChange={(e) => setD(e.target.value)}>
+                <option value="">วัน</option>
+                {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+              </select>
+              <select aria-label="เดือนเกิด" value={m} onChange={(e) => setM(e.target.value)}>
+                <option value="">เดือน</option>
+                {MONTHS.map((name, i) => <option key={i} value={i + 1}>{name}</option>)}
+              </select>
+              <select aria-label="ปีเกิด (พ.ศ.)" value={y} onChange={(e) => setY(e.target.value)}>
+                <option value="">ปี พ.ศ.</option>
+                {YEARS.map((yy) => <option key={yy} value={yy}>{yy}</option>)}
+              </select>
+            </div>
+            {touched && !dobOk && <div className="err">กรุณาเลือกวัน เดือน และปีเกิด</div>}
+          </div>
+
+          <button className="btn" type="submit">ดำเนินการต่อ</button>
+
+          <div className="divider">หรือ</div>
+
+          <button className="btn outline" type="button" onClick={() => onLogin("senior")}>
+            <span className="thaid">ThaID</span> เข้าสู่ระบบด้วย ThaID
+          </button>
+
+          <p style={{ textAlign: "center", marginTop: 22 }}>
+            ยังไม่มีบัญชี?{" "}
+            <button type="button" className="link-btn" onClick={() => showToast("ต้นแบบสาธิต: หน้าลงทะเบียนใหม่ยังไม่เปิดใช้งาน")}>
+              ลงทะเบียนใหม่
             </button>
-          ))}
-        </div>
-        <button className="btn" onClick={() => setPhase("pin")}>🔐 เข้าสู่ระบบด้วยแอปยืนยันตัวตนภาครัฐ</button>
-        <button className="btn secondary" onClick={() => setPhase("pin")}>เข้าสู่ระบบด้วยเลขบัตรประชาชน</button>
-        <p className="small muted" style={{ textAlign: "center", margin: "14px 0 0" }}>ต้นแบบเพื่อการสาธิต · ข้อมูลทั้งหมดเป็นข้อมูลจำลอง</p>
-      </div>
+          </p>
+
+          <div className="demo-fill">
+            🧪 <b>บัญชีทดลอง</b> (ข้อมูลจำลอง) กดเพื่อกรอกอัตโนมัติ
+            <div>
+              <button type="button" onClick={() => fillDemo("senior")}>ข้าราชการใกล้เกษียณ (55 ปี)</button>
+              <button type="button" onClick={() => fillDemo("junior")}>ข้าราชการบรรจุใหม่ (25 ปี)</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }

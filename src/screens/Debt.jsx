@@ -1,7 +1,7 @@
 import { fmt, baht, sum, monthsText } from "../lib/calc.js";
-import { Topbar, TabBar, NextBar, Bar } from "../components/ui.jsx";
+import { PageHead, Bar, Stat } from "../components/ui.jsx";
 
-export default function Debt({ s, c, go, toggleBig }) {
+export default function Debt({ s, c, go }) {
   const { p, sal, base, monthsToRet } = c;
   const total = sum(p.debts, "balance");
   const left = base.remainingAtSnap;
@@ -9,40 +9,45 @@ export default function Debt({ s, c, go, toggleBig }) {
   const sorted = [...p.debts].sort((a, b) => b.rate - a.rate);
 
   return (
-    <>
-      <Topbar title="ภาระหนี้ของฉัน" screen="debt" go={go} toggleBig={toggleBig} />
-      <section className="content fade">
-        <div className="grid2" style={{ marginBottom: 14 }}>
-          <div className="card" style={{ margin: 0 }}>
-            <div className="small muted">ยอดหนี้ทั้งหมด</div>
-            <div className="mid-num red">{fmt(total)}</div>
-            <div className="small muted">บาท</div>
-          </div>
-          <div className="card" style={{ margin: 0 }}>
-            <div className="small muted">ผ่อนต่อเดือน</div>
-            <div className="mid-num">{fmt(sal.debtPay)}</div>
-            <div className="small muted">บาท ({Math.round((sal.debtPay / sal.gross) * 100)}% ของรายได้)</div>
-          </div>
-        </div>
+    <div className="fade">
+      <PageHead title="ภาระหนี้ของฉัน" sub="ยอดหนี้ทั้งหมด ค่าผ่อนต่อเดือน และหนี้ที่คาดว่าจะเหลือเมื่อเกษียณ" />
 
-        <div className={`alert ${left > 0 ? "bad" : "ok"}`}>
-          <span className="ico">{left > 0 ? "⚠️" : "✅"}</span>
-          {left > 0 ? (
-            <div>
-              <b>คาดว่าจะมีหนี้เหลือเมื่อเกษียณ (อายุ {s.retAge} ปี)</b>
-              <div className="mid-num red">{baht(left)}</div>
-              <span className="small">และยังต้องผ่อนต่อเดือนละ {baht(base.paymentAtSnap)} หลังเกษียณ</span>
-            </div>
-          ) : (
-            <div>
-              <b>หนี้ทั้งหมดจะหมดก่อนเกษียณ</b>
-              <div className="small">ปิดหนี้ครบใน {monthsText(base.payoffMonth)} (อีก {Math.round(monthsToRet / 12)} ปีจะเกษียณ)</div>
-            </div>
-          )}
+      <div className="cols-3" style={{ marginBottom: 18 }}>
+        <div className="card" style={{ margin: 0 }}>
+          <div className="small muted">ยอดหนี้ทั้งหมด</div>
+          <div className="mid-num red">{baht(total)}</div>
         </div>
+        <div className="card" style={{ margin: 0 }}>
+          <div className="small muted">ผ่อนต่อเดือน</div>
+          <div className="mid-num">{baht(sal.debtPay)}</div>
+          <div className="small muted">{Math.round((sal.debtPay / sal.gross) * 100)}% ของรายได้</div>
+        </div>
+        <div className="card" style={{ margin: 0 }}>
+          <div className="small muted">ดอกเบี้ยรวมที่ต้องจ่าย (ผ่อนตามปกติ)</div>
+          <div className="mid-num orange">{baht(base.totalInterest)}</div>
+        </div>
+      </div>
 
-        <div className="card">
-          <h3>รายการหนี้ (เรียงตามดอกเบี้ย)</h3>
+      <div className={`alert ${left > 0 ? "bad" : "ok"}`}>
+        <span className="ico">{left > 0 ? "⚠️" : "✅"}</span>
+        {left > 0 ? (
+          <div>
+            <b>คาดว่าจะมีหนี้เหลือเมื่อเกษียณ (อายุ {s.retAge} ปี)</b>
+            <div className="mid-num red">{baht(left)}</div>
+            <span className="small">และยังต้องผ่อนต่อเดือนละ {baht(base.paymentAtSnap)} หลังเกษียณ · </span>
+            <button className="link-btn small" onClick={() => go("plan")}>ลองวางแผนปิดหนี้ให้เร็วขึ้น →</button>
+          </div>
+        ) : (
+          <div>
+            <b>หนี้ทั้งหมดจะหมดก่อนเกษียณ</b>
+            <div className="small">ปิดหนี้ครบใน {monthsText(base.payoffMonth)} (อีก {Math.round(monthsToRet / 12)} ปีจะเกษียณ)</div>
+          </div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>รายการหนี้ (เรียงตามอัตราดอกเบี้ยจากสูงไปต่ำ)</h3>
+        <div className="cols" style={{ gap: "0 32px" }}>
           {sorted.map((d) => {
             const r = base.perDebt.find((x) => x.id === d.id);
             const bad = r.balAtSnap > 0;
@@ -51,12 +56,12 @@ export default function Debt({ s, c, go, toggleBig }) {
                 <div className="debt-head">
                   <span className="di">{d.icon}</span>
                   <span className="dn">{d.name}</span>
-                  <span className={`badge ${d.rate >= 10 ? "bad" : d.rate >= 5 ? "warn" : "info"}`}>{d.rate}%</span>
+                  <span className={`badge ${d.rate >= 10 ? "bad" : d.rate >= 5 ? "warn" : "info"}`}>{d.rate}% ต่อปี</span>
                 </div>
                 <Bar pct={(d.balance / maxBal) * 100} color={bad ? "var(--red)" : "var(--blue)"} />
                 <div className="meta">
-                  <span>คงเหลือ <b style={{ color: "var(--text)" }}>{fmt(d.balance)}</b></span>
-                  <span>ผ่อน {fmt(d.payment)}/ด.</span>
+                  <span>คงเหลือ <b style={{ color: "var(--text)" }}>{fmt(d.balance)}</b> บาท</span>
+                  <span>ผ่อน {fmt(d.payment)}/เดือน</span>
                 </div>
                 <div className="meta">
                   <span>ปิดได้ใน {monthsText(r.paidMonth)}</span>
@@ -66,15 +71,7 @@ export default function Debt({ s, c, go, toggleBig }) {
             );
           })}
         </div>
-
-        <div className="card">
-          <h3>ดอกเบี้ยที่ต้องจ่ายทั้งหมด (ถ้าผ่อนตามปกติ)</h3>
-          <div className="mid-num orange">{baht(base.totalInterest)}</div>
-          <div className="small muted">ไปลองลดได้ในขั้นตอนถัดไป "วางแผนกระแสเงินสด"</div>
-        </div>
-      </section>
-      <NextBar label="ถัดไป: วางแผนกระแสเงินสด →" onClick={() => go("plan")} />
-      <TabBar screen="debt" go={go} />
-    </>
+      </div>
+    </div>
   );
 }

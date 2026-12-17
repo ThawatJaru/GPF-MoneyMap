@@ -1,41 +1,38 @@
-import { AVATAR, STEPS, TABS, stepOf, stepTarget } from "../lib/constants.js";
+import { AVATAR, NAV } from "../lib/constants.js";
 
-export function Topbar({ title, screen, go, toggleBig }) {
-  const n = stepOf(screen);
+/** ส่วนหัวเว็บไซต์: โลโก้ + เมนู (จอคอม) + ปุ่มขยายตัวอักษร + ผู้ใช้ */
+export function SiteHeader({ screen, go, user, toggleBig, logout }) {
   return (
-    <header className="topbar">
-      <div className="topbar-row">
-        <h2>{title}</h2>
-        <button className="icon-btn" onClick={toggleBig} aria-label="ขยายตัวอักษร">ก+</button>
-        <button className="icon-btn" onClick={() => go("login")} aria-label="ออกจากระบบ">ออก</button>
-      </div>
-      <StepDots n={n} go={go} />
-      <div className="step-label">
-        ขั้นตอน {n}/6 · {STEPS[n - 1].title} · <span style={{ opacity: 0.75 }}>ข้อมูลจำลอง</span>
+    <header className="site-header">
+      <div className="header-inner">
+        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); go("salary"); }}>
+          <span className="mark">GPF</span>MoneyMap
+        </a>
+        <nav className="main-nav" aria-label="เมนูหลัก">
+          {NAV.map((n) => (
+            <button key={n.id} className={screen === n.id ? "on" : ""} onClick={() => go(n.id)}>
+              {n.ti ? n.ti : <img src={AVATAR} alt="" />} {n.label}
+            </button>
+          ))}
+        </nav>
+        <div className="header-right">
+          <button className="icon-btn" onClick={toggleBig} aria-label="ขยายตัวอักษร" title="ขยายตัวอักษร">ก+</button>
+          <div className="user-chip">
+            <span className="av">{user.short.slice(0, 1)}</span>
+            <span className="name">{user.name}</span>
+          </div>
+          <button className="icon-btn" onClick={logout}>ออกจากระบบ</button>
+        </div>
       </div>
     </header>
   );
 }
 
-export function StepDots({ n, go }) {
-  return (
-    <div className="steps">
-      {STEPS.map((s) => (
-        <button
-          key={s.id}
-          className={s.n === n ? "on" : s.n < n ? "done" : ""}
-          onClick={() => go(stepTarget(s.id))}
-          aria-label={`ขั้นตอน ${s.n}`}
-        />
-      ))}
-    </div>
-  );
-}
-
+/** แถบเมนูล่าง แสดงเฉพาะบนมือถือ (ควบคุมด้วย CSS) */
 export function TabBar({ screen, go }) {
   return (
-    <nav className="tabbar">
-      {TABS.map((t) => (
+    <nav className="tabbar" aria-label="เมนูหลัก">
+      {NAV.map((t) => (
         <button key={t.id} className={screen === t.id ? "on" : ""} onClick={() => go(t.id)}>
           {t.ti ? <span className="ti">{t.ti}</span> : <img src={AVATAR} alt="" />}
           {t.label}
@@ -45,17 +42,19 @@ export function TabBar({ screen, go }) {
   );
 }
 
-export function NextBar({ label, onClick, disabled }) {
+export function PageHead({ title, sub, children }) {
   return (
-    <div className="next-bar">
-      <button className="btn" onClick={onClick} disabled={disabled}>{label}</button>
+    <div className="page-head">
+      <h1>{title}</h1>
+      {sub && <p>{sub}</p>}
+      {children}
     </div>
   );
 }
 
 export function MascotTip({ children, go }) {
   return (
-    <div className="mascot-tip" onClick={() => go("chat")}>
+    <div className="mascot-tip" onClick={() => go("chat")} role="button">
       <img src={AVATAR} alt="น้องอุ่นใจ" />
       <p><b>น้องอุ่นใจ:</b> {children}</p>
     </div>
@@ -84,6 +83,16 @@ export function Slider({ label, display, ...input }) {
     <div className="slider">
       <div className="sh"><span>{label}</span><b>{display}</b></div>
       <input type="range" aria-label={typeof label === "string" ? label : undefined} {...input} />
+    </div>
+  );
+}
+
+export function Stat({ lbl, val, sub, cls = "" }) {
+  return (
+    <div className="stat">
+      <div className="lbl">{lbl}</div>
+      <div className={`val ${cls}`}>{val}</div>
+      {sub && <div className="lbl">{sub}</div>}
     </div>
   );
 }
