@@ -22,10 +22,10 @@ export const PERSONAS = {
       { name: "ค่าหุ้นสหกรณ์", amount: 1500 },
     ],
     debts: [
-      { id: "coop", name: "สหกรณ์ออมทรัพย์ครู (เงินกู้สามัญ)", icon: "🏫", balance: 1200000, rate: 5.5, payment: 14000 },
-      { id: "home", name: "สินเชื่อบ้าน ธอส.", icon: "🏠", balance: 650000, rate: 3.5, payment: 8500 },
-      { id: "gsb", name: "สินเชื่อสวัสดิการ ธนาคารออมสิน", icon: "🏦", balance: 300000, rate: 6.5, payment: 6000 },
-      { id: "card", name: "บัตรเครดิต", icon: "💳", balance: 25000, rate: 16, payment: 2500 },
+      { id: "coop", name: "สหกรณ์ออมทรัพย์ครู (เงินกู้สามัญ)", icon: "🏫", balance: 1200000, rate: 5.5, payment: 14000, via: "หักผ่านเงินเดือน (สหกรณ์)" },
+      { id: "home", name: "สินเชื่อบ้าน ธอส.", icon: "🏠", balance: 650000, rate: 3.5, payment: 8500, via: "หักผ่านเงินเดือน (โครงการสวัสดิการ ธอส.)" },
+      { id: "gsb", name: "สินเชื่อสวัสดิการ ธนาคารออมสิน", icon: "🏦", balance: 300000, rate: 6.5, payment: 6000, via: "หักผ่านเงินเดือน (โครงการสวัสดิการออมสิน)" },
+      { id: "card", name: "บัตรเครดิต", icon: "💳", balance: 25000, rate: 16, payment: 2500, via: "ชำระเองผ่านธนาคาร" },
     ],
     expenses: [
       { id: "food", name: "อาหารและของใช้", icon: "🍚", amount: 8000, min: 3000, max: 15000 },
@@ -55,9 +55,9 @@ export const PERSONAS = {
       { name: "ค่าหุ้นสหกรณ์", amount: 500 },
     ],
     debts: [
-      { id: "car", name: "สินเชื่อรถยนต์", icon: "🚗", balance: 380000, rate: 4.5, payment: 7800 },
-      { id: "slf", name: "กองทุน กยศ.", icon: "🎓", balance: 180000, rate: 1, payment: 1500 },
-      { id: "card", name: "บัตรเครดิต", icon: "💳", balance: 15000, rate: 16, payment: 1500 },
+      { id: "car", name: "สินเชื่อรถยนต์", icon: "🚗", balance: 380000, rate: 4.5, payment: 7800, via: "ชำระเองผ่านธนาคาร" },
+      { id: "slf", name: "กองทุน กยศ.", icon: "🎓", balance: 180000, rate: 1, payment: 1500, via: "หักผ่านเงินเดือน (กยศ.)" },
+      { id: "card", name: "บัตรเครดิต", icon: "💳", balance: 15000, rate: 16, payment: 1500, via: "ชำระเองผ่านธนาคาร" },
     ],
     expenses: [
       { id: "food", name: "อาหารและของใช้", icon: "🍚", amount: 2500, min: 1500, max: 7000 },

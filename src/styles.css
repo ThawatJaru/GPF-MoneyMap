@@ -1324,3 +1324,179 @@ input[type="range"] {
     display: none;
   }
 }
+
+/* ================= ปุ่มน้องอุ่นใจลอย + กล่องแชท ================= */
+.cw-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  padding: 0;
+  background: var(--blue);
+  box-shadow: 0 8px 24px rgba(11, 42, 107, 0.35);
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s;
+}
+
+.cw-fab:hover {
+  transform: scale(1.06);
+}
+
+.cw-fab img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cw-fab::after {
+  /* วงแหวนกระพริบให้สังเกตเห็น */
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  animation: cw-pulse 2s infinite;
+  pointer-events: none;
+}
+
+.cw-fab.is-open::after {
+  display: none;
+}
+
+.cw-x {
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.cw-tip {
+  position: absolute;
+  right: 78px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 6px 12px;
+  border-radius: 99px;
+  box-shadow: var(--shadow);
+}
+
+@keyframes cw-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  70% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.cw-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 108px;
+  z-index: 40;
+  width: 400px;
+  height: min(620px, calc(100vh - var(--header-h) - 130px));
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(11, 42, 107, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cw-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  color: #fff;
+}
+
+.cw-head img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+.cw-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border: 0;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+.cw-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.cw-panel .chat {
+  padding: 14px;
+}
+
+.cw-panel .msg {
+  max-width: 92%;
+}
+
+.cw-panel .chips {
+  padding: 10px 14px 2px;
+  max-height: 132px;
+  overflow-y: auto;
+}
+
+.cw-panel .chips button {
+  font-size: 0.86rem;
+  padding: 6px 12px;
+}
+
+.cw-panel .composer {
+  padding: 8px 14px 12px;
+}
+
+@media (max-width: 900px) {
+  .cw-fab {
+    right: 14px;
+    bottom: 80px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .cw-tip {
+    display: none;
+  }
+
+  .cw-panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: 150px;
+    top: calc(var(--header-h) + 8px);
+    height: auto;
+  }
+
+  .cw-panel .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
