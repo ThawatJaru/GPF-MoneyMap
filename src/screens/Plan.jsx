@@ -57,6 +57,10 @@ export default function Plan({ s, c, update, go }) {
               <Stat lbl="หนี้เหลือตอนเกษียณ" val={fmt(plan.remainingAtSnap)} cls={plan.remainingAtSnap > 0 ? "red" : "green"} sub={`เดิม ${fmt(base.remainingAtSnap)}`} />
               <Stat lbl="ดอกเบี้ยรวม" val={fmt(plan.totalInterest)} sub={`เดิม ${fmt(base.totalInterest)}`} />
             </div>
+            <div className="small muted" style={{ marginTop: 10 }}>
+              * เทียบกับการผ่อนตามปกติ ซึ่งไม่โปะเพิ่ม และไม่นำค่างวดของหนี้ที่ปิดแล้วไปโปะต่อ
+              {s.extraPay === 0 && savedInt > 0 && " · แม้ยังไม่โปะเพิ่ม แค่นำค่างวดของหนี้ที่ปิดแล้วไปโปะหนี้ก้อนถัดไปก็ช่วยประหยัดได้"}
+            </div>
           </div>
           <MascotTip go={go}>
             {savedInt > 0

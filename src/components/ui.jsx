@@ -16,7 +16,6 @@ export function SiteHeader({ screen, go, user, toggleBig, logout }) {
           ))}
         </nav>
         <div className="header-right">
-          <button className="icon-btn" onClick={toggleBig} aria-label="ขยายตัวอักษร" title="ขยายตัวอักษร">ก+</button>
           <div className="user-chip">
             <span className="av">{user.short.slice(0, 1)}</span>
             <span className="name">{user.name}</span>
