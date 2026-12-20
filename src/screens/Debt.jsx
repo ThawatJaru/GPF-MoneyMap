@@ -1,5 +1,8 @@
 import { fmt, baht, sum, monthsText } from "../lib/calc.js";
-import { PageHead, Bar, Stat } from "../components/ui.jsx";
+import { PageHead, Bar } from "../components/ui.jsx";
+import { useState } from "react";
+import DebtReport from "../components/DebtReport.jsx";
+import DebtReportCards from "../components/DebtReportCards.jsx";
 
 export default function Debt({ s, c, go }) {
   const { p, sal, base, monthsToRet } = c;
@@ -8,9 +11,30 @@ export default function Debt({ s, c, go }) {
   const maxBal = Math.max(...p.debts.map((d) => d.balance));
   const sorted = [...p.debts].sort((a, b) => b.rate - a.rate);
 
+  const [style, setStyle] = useState("cards"); // รูปแบบรายงาน: cards | table
+
+  // เปิดหน้าต่างพิมพ์ของเบราว์เซอร์ (เลือก "บันทึกเป็น PDF" ได้) พร้อมตั้งชื่อไฟล์
+  const printReport = () => {
+    const old = document.title;
+    const date = new Date().toISOString().slice(0, 10);
+    document.title = `รายงานภาระหนี้_${p.short}_${date}`;
+    window.print();
+    document.title = old;
+  };
+
   return (
-    <div className="fade">
-      <PageHead title="ภาระหนี้ของฉัน" sub="ยอดหนี้ทั้งหมด ค่าผ่อนต่อเดือน และหนี้ที่คาดว่าจะเหลือเมื่อเกษียณ" />
+    <>
+    <div className="fade screen-only">
+      <div className="head-row">
+        <PageHead title="ภาระหนี้ของฉัน" sub="ยอดหนี้ทั้งหมด ค่าผ่อนต่อเดือน และหนี้ที่คาดว่าจะเหลือเมื่อเกษียณ" />
+        <div className="print-tools">
+          <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="รูปแบบรายงาน">
+            <option value="cards">รูปแบบ: การ์ดสรุป</option>
+            <option value="table">รูปแบบ: ตารางเอกสาร</option>
+          </select>
+          <button className="btn inline print-btn" onClick={printReport}>🖨️ พิมพ์ / บันทึก PDF</button>
+        </div>
+      </div>
 
       <div className="cols-3" style={{ marginBottom: 18 }}>
         <div className="card" style={{ margin: 0 }}>
@@ -73,5 +97,7 @@ export default function Debt({ s, c, go }) {
         </div>
       </div>
     </div>
+    {style === "cards" ? <DebtReportCards s={s} c={c} /> : <DebtReport s={s} c={c} />}
+    </>
   );
 }
